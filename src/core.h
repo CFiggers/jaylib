@@ -806,6 +806,14 @@ static Janet cfun_Camera2D(int32_t argc, Janet *argv) {
     return janet_wrap_abstract(camera);
 }
 
+static Janet cfun_GetScreenToWorld2D(int32_t argc, Janet *argv) {
+    janet_fixarity(argc, 2);
+    Vector2 position = jaylib_getvec2(argv, 0);
+    Camera2D *camera = jaylib_getcamera2d(argv, 1);
+    Vector2 result = GetScreenToWorld2D(position, *camera);
+    return jaylib_wrap_vec2(result);
+}
+
 static Janet cfun_Camera3D(int32_t argc, Janet *argv) {
     if ((argc & 1) != 0) {
         janet_panicf("expected even number of arguments, got %d", argc);
@@ -1293,6 +1301,13 @@ static JanetReg core_cfuns[] = {
         " - :target   = Camera target (rotation and zoom origin) \n"
         " - :rotation = Camera rotation in degrees \n"
         " - :zoom     = Camera zoom (scaling), should be 1.0f by default \n"
+    },
+    {"get-screen-to-world-2d", cfun_GetScreenToWorld2D,
+        "(get-screen-to-world-2d position camera)\n\n"
+        "Get the world space position for a given screen space position and 2D camera.\n"
+        "Arguments:\n"
+        " - position: [x y] screen coordinates\n"
+        " - camera: Camera2D instance"
     },
     {"camera-3d", cfun_Camera3D, 
         "(camera-3d :position [x y z] :target [x y z] :up [x y z] :fov-y float :projection int)\n\n" 
